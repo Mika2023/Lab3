@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cmath>
 #include <mpi.h>
+#include <cstring>
 
 const double G = 6.67430e-11;
 const double EPSILON = 1e-18;
@@ -44,9 +45,9 @@ int main(int argc, char *argv[])
     MPI_Comm_rank(MPI_COMM_WORLD, &my_rank);
     MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
-    if (argc < 5) {
+    if (argc < 4) {
         if (my_rank == 0) {
-            std::cout << "Формат входящих данных: <tend> <time_step> <input_file> <output_file>\n";
+            std::cout << "Формат входящих данных: <tend> <time_step> <input_file> [output_file]\n";
         }
         MPI_Finalize();
         return 1;
@@ -55,17 +56,19 @@ int main(int argc, char *argv[])
     t_end = std::atof(argv[1]);
     time_step = std::atof(argv[2]);
     const char *input_file = argv[3];
-    const char *output_file = argv[4];
-    num_steps = (int) (t_end / time_step);
+    const char *output_file = (argc >= 5) ? argv[4] : nullptr;
+    num_steps = (int)(t_end / time_step);
 
     if (my_rank == 0) {
         Get_input(input_file);
-        out_file.open(output_file);
-        if (!out_file.is_open()) {
-            std::cerr << "Ошибка открытия выходного файла: " << output_file << "\n";
-            MPI_Abort(MPI_COMM_WORLD, 1);
+        if (output_file != nullptr && std::strcmp(output_file, "none") != 0) {
+            out_file.open(output_file);
+            if (!out_file.is_open()) {
+                std::cerr << "Ошибка открытия выходного файла: " << output_file << "\n";
+                MPI_Abort(MPI_COMM_WORLD, 1);
+            }
+            out_file << std::fixed << std::setprecision(6);
         }
-        out_file << std::fixed << std::setprecision(6);
     }
 
     MPI_Bcast(&num_particles, 1, MPI_INT, 0, MPI_COMM_WORLD);

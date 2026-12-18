@@ -2,7 +2,6 @@
 
 EXEC="./task3"
 INPUT="big_input.txt"
-OUTPUT="output.csv"
 TEND="31536000"
 DT="86400"
 PROCS=(1 2 4 6 8)
@@ -29,7 +28,7 @@ for p in "${PROCS[@]}"; do
     total_time=0
 
     for ((i=1; i<=RUNS; i++)); do
-        time_val=$(mpirun --oversubscribe -np "$p" "$EXEC" "$TEND" "$DT" "$INPUT" "$OUTPUT" \
+        time_val=$(mpirun --oversubscribe -np "$p" "$EXEC" "$TEND" "$DT" "$INPUT" \
             | grep "Затраченное время выполнения: " \
             | awk '{print $4}' \
             | sed 's/,/./')
